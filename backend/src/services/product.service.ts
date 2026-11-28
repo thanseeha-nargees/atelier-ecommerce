@@ -146,7 +146,12 @@ export async function listActiveProducts(
   const skip = (query.page - 1) * query.limit;
 
   const [items, total] = await Promise.all([
-    Product.find(filter).sort(sortMap[query.sort]).skip(skip).limit(query.limit).exec(),
+    Product.find(filter)
+      .sort(sortMap[query.sort])
+      .skip(skip)
+      .limit(query.limit)
+      .lean<ProductDocument[]>()
+      .exec(),
     Product.countDocuments(filter).exec(),
   ]);
 

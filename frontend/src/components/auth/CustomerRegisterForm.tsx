@@ -124,7 +124,7 @@ export function CustomerRegisterForm() {
   if (isAuthenticatedCustomer) {
     return (
       <div className="py-12 text-center">
-        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-warm-taupe">
+        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#615E58]">
           Redirecting...
         </p>
       </div>
@@ -140,7 +140,7 @@ export function CustomerRegisterForm() {
       {formError ? (
         <div
           role="alert"
-          className="border border-foreground/25 bg-surface px-3.5 py-2.5 text-xs leading-relaxed text-foreground"
+          className="border border-[#3D0014]/30 bg-[#E8E2DA] px-3.5 py-2.5 text-xs leading-relaxed text-[#3D0014]"
         >
           {formError}
         </div>
@@ -149,7 +149,7 @@ export function CustomerRegisterForm() {
       <div>
         <label
           htmlFor="customer-register-name"
-          className="block text-[11px] font-medium uppercase tracking-[0.14em] text-warm-taupe"
+          className="block text-[11px] font-medium uppercase tracking-[0.14em] text-[#615E58]"
         >
           Full Name
         </label>
@@ -167,17 +167,17 @@ export function CustomerRegisterForm() {
             }
           }}
           placeholder="Your full name"
-          className="mt-0.5 h-[42px] w-full border-0 border-b border-hairline bg-transparent px-0 text-[14px] text-foreground placeholder:text-[14px] placeholder:text-warm-taupe/70 transition-colors focus:border-foreground focus:outline-none disabled:opacity-60 sm:text-[15px]"
+          className="mt-0.5 h-[42px] w-full border-0 border-b border-[#D8C4A8] bg-transparent px-0 text-[14px] text-[#1B1C1A] placeholder:text-[14px] placeholder:text-[#615E58]/70 transition-colors focus:border-[#3D0014] focus:outline-none disabled:opacity-60 sm:text-[15px]"
         />
         {fieldErrors.name ? (
-          <p className="mt-1 text-xs text-[#8B261D]">{fieldErrors.name}</p>
+          <p className="mt-1 text-xs text-[#3D0014]">{fieldErrors.name}</p>
         ) : null}
       </div>
 
       <div>
         <label
           htmlFor="customer-register-email"
-          className="block text-[11px] font-medium uppercase tracking-[0.14em] text-warm-taupe"
+          className="block text-[11px] font-medium uppercase tracking-[0.14em] text-[#615E58]"
         >
           Email
         </label>
@@ -195,17 +195,17 @@ export function CustomerRegisterForm() {
             }
           }}
           placeholder="you@example.com"
-          className="mt-0.5 h-[42px] w-full border-0 border-b border-hairline bg-transparent px-0 text-[14px] text-foreground placeholder:text-[14px] placeholder:text-warm-taupe/70 transition-colors focus:border-foreground focus:outline-none disabled:opacity-60 sm:text-[15px]"
+          className="mt-0.5 h-[42px] w-full border-0 border-b border-[#D8C4A8] bg-transparent px-0 text-[14px] text-[#1B1C1A] placeholder:text-[14px] placeholder:text-[#615E58]/70 transition-colors focus:border-[#3D0014] focus:outline-none disabled:opacity-60 sm:text-[15px]"
         />
         {fieldErrors.email ? (
-          <p className="mt-1 text-xs text-[#8B261D]">{fieldErrors.email}</p>
+          <p className="mt-1 text-xs text-[#3D0014]">{fieldErrors.email}</p>
         ) : null}
       </div>
 
       <div>
         <label
           htmlFor="customer-register-password"
-          className="block text-[11px] font-medium uppercase tracking-[0.14em] text-warm-taupe"
+          className="block text-[11px] font-medium uppercase tracking-[0.14em] text-[#615E58]"
         >
           Password
         </label>
@@ -224,26 +224,26 @@ export function CustomerRegisterForm() {
               }
             }}
             placeholder="Minimum 8 characters with letters & numbers"
-            className="h-[42px] w-full border-0 border-b border-hairline bg-transparent pr-12 text-[14px] text-foreground placeholder:text-[14px] placeholder:text-warm-taupe/70 transition-colors focus:border-foreground focus:outline-none disabled:opacity-60 sm:text-[15px]"
+            className="h-[42px] w-full border-0 border-b border-[#D8C4A8] bg-transparent pr-12 text-[14px] text-[#1B1C1A] placeholder:text-[14px] placeholder:text-[#615E58]/70 transition-colors focus:border-[#3D0014] focus:outline-none disabled:opacity-60 sm:text-[15px]"
           />
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={showPassword ? "Hide password" : "Show password"}
-            className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-[11px] font-medium uppercase tracking-[0.12em] text-muted-brown transition-colors hover:text-foreground"
+            className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-[11px] font-medium uppercase tracking-[0.12em] text-[#615E58] transition-colors hover:text-[#3D0014]"
           >
             {showPassword ? "Hide" : "Show"}
           </button>
         </div>
         {fieldErrors.password ? (
-          <p className="mt-1 text-xs text-[#8B261D]">{fieldErrors.password}</p>
+          <p className="mt-1 text-xs text-[#3D0014]">{fieldErrors.password}</p>
         ) : null}
       </div>
 
       <div>
         <label
           htmlFor="customer-register-confirm"
-          className="block text-[11px] font-medium uppercase tracking-[0.14em] text-warm-taupe"
+          className="block text-[11px] font-medium uppercase tracking-[0.14em] text-[#615E58]"
         >
           Confirm Password
         </label>
@@ -265,7 +265,7 @@ export function CustomerRegisterForm() {
               }
             }}
             placeholder="Re-enter your password"
-            className="h-[42px] w-full border-0 border-b border-hairline bg-transparent pr-12 text-[14px] text-foreground placeholder:text-[14px] placeholder:text-warm-taupe/70 transition-colors focus:border-foreground focus:outline-none disabled:opacity-60 sm:text-[15px]"
+            className="h-[42px] w-full border-0 border-b border-[#D8C4A8] bg-transparent pr-12 text-[14px] text-[#1B1C1A] placeholder:text-[14px] placeholder:text-[#615E58]/70 transition-colors focus:border-[#3D0014] focus:outline-none disabled:opacity-60 sm:text-[15px]"
           />
           <button
             type="button"
@@ -275,13 +275,13 @@ export function CustomerRegisterForm() {
                 ? "Hide confirm password"
                 : "Show confirm password"
             }
-            className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-[11px] font-medium uppercase tracking-[0.12em] text-muted-brown transition-colors hover:text-foreground"
+            className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-[11px] font-medium uppercase tracking-[0.12em] text-[#615E58] transition-colors hover:text-[#3D0014]"
           >
             {showConfirmPassword ? "Hide" : "Show"}
           </button>
         </div>
         {fieldErrors.confirmPassword ? (
-          <p className="mt-1 text-xs text-[#8B261D]">
+          <p className="mt-1 text-xs text-[#3D0014]">
             {fieldErrors.confirmPassword}
           </p>
         ) : null}
@@ -290,16 +290,16 @@ export function CustomerRegisterForm() {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="mt-2 h-[48px] w-full bg-foreground px-6 text-[11px] font-medium uppercase tracking-[0.2em] text-background transition-colors hover:bg-muted-brown disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-2 h-[48px] w-full rounded-md bg-[#3D0014] px-6 text-[11px] font-medium uppercase tracking-[0.2em] text-[#FFFFFF] transition-colors hover:bg-[#5A1428] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isSubmitting ? "Creating Account..." : "Create Account"}
       </button>
 
-      <div className="pt-1 text-center text-[13px] text-muted-brown">
+      <div className="pt-1 text-center text-[13px] text-[#615E58]">
         Already have an account?{" "}
         <Link
           href={loginHref}
-          className="font-medium text-foreground underline decoration-hairline underline-offset-4 transition-colors hover:decoration-foreground"
+          className="font-medium text-[#3D0014] underline decoration-[#D8C4A8] underline-offset-4 transition-colors hover:decoration-[#3D0014]"
         >
           Sign in
         </Link>

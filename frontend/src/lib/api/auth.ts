@@ -115,3 +115,95 @@ export async function fetchCurrentUser(
   const payload = (await response.json()) as MeResponse;
   return payload.data;
 }
+
+export async function requestPasswordReset(
+  email: string,
+): Promise<{ message: string }> {
+  const response = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({ email }),
+  });
+
+  if (!response.ok) {
+    throw new AuthApiError(
+      await parseAuthError(
+        response,
+        `Unable to process request (${response.status})`,
+      ),
+      response.status,
+    );
+  }
+
+  const payload = (await response.json()) as {
+    success: boolean;
+    data: { message: string };
+  };
+  return payload.data;
+}
+
+export async function verifyPasswordResetToken(
+  token: string,
+  signal?: AbortSignal,
+): Promise<{ valid: boolean }> {
+  const response = await fetch(
+    `${API_BASE_URL}/auth/reset-password/verify?token=${encodeURIComponent(token)}`,
+    {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+      },
+      cache: "no-store",
+      signal,
+    },
+  );
+
+  if (!response.ok) {
+    throw new AuthApiError(
+      await parseAuthError(
+        response,
+        "This password reset link is invalid or has expired.",
+      ),
+      response.status,
+    );
+  }
+
+  const payload = (await response.json()) as {
+    success: boolean;
+    data: { valid: boolean };
+  };
+  return payload.data;
+}
+
+export async function resetPassword(input: {
+  token: string;
+  password: string;
+}): Promise<{ message: string }> {
+  const response = await fetch(`${API_BASE_URL}/auth/reset-password`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify(input),
+  });
+
+  if (!response.ok) {
+    throw new AuthApiError(
+      await parseAuthError(
+        response,
+        `Unable to reset password (${response.status})`,
+      ),
+      response.status,
+    );
+  }
+
+  const payload = (await response.json()) as {
+    success: boolean;
+    data: { message: string };
+  };
+  return payload.data;
+}

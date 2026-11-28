@@ -19,7 +19,7 @@ const envSchema = z.object({
   RAZORPAY_KEY_SECRET: z.string().trim().optional().or(z.literal("")),
   RAZORPAY_WEBHOOK_SECRET: z.string().trim().optional().or(z.literal("")),
   GEMINI_API_KEY: z.string().trim().optional().or(z.literal("")),
-  GEMINI_MODEL: z.string().trim().min(1).default("gemini-3.8-flash"),
+  GEMINI_MODEL: z.string().trim().min(1).default("gemini-3.5-flash-lite"),
   BREVO_API_KEY: z.string().trim().optional().or(z.literal("")),
   BREVO_SENDER_EMAIL: z.string().trim().optional().or(z.literal("")),
   BREVO_SENDER_NAME: z.string().trim().min(1).default("ATELIER"),

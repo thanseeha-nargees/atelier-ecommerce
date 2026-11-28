@@ -95,7 +95,7 @@ async function decrementStockAtomically(
           stock: { $gte: item.quantity },
         },
         { $inc: { stock: -item.quantity } },
-        { new: true },
+        { returnDocument: "after" },
       ).exec();
 
       if (!updated) {

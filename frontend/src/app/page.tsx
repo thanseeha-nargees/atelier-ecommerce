@@ -1,23 +1,21 @@
 import { BrandStory } from "@/components/home/BrandStory";
-import { CategoryShowcase } from "@/components/home/CategoryShowcase";
-import { FeaturedCollection } from "@/components/home/FeaturedCollection";
 import { HeroSection } from "@/components/home/HeroSection";
-import { NewsletterSection } from "@/components/home/NewsletterSection";
+import { HomeCatalogShowcase } from "@/components/home/HomeCatalogShowcase";
+import { HomeExperience } from "@/components/home/HomeExperience";
+import { ShoppingBenefits } from "@/components/home/ShoppingBenefits";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 
 export default function HomePage() {
   return (
-    <div className="flex min-h-screen flex-col">
-      <Header />
-      <main className="flex-1">
-        <HeroSection />
-        <CategoryShowcase />
-        <FeaturedCollection />
-        <BrandStory />
-        <NewsletterSection />
-      </main>
-      <Footer />
-    </div>
+    <HomeExperience
+      header={<Header overlay />}
+      hero={<HeroSection />}
+      footer={<Footer />}
+    >
+      <HomeCatalogShowcase />
+      <BrandStory />
+      <ShoppingBenefits />
+    </HomeExperience>
   );
 }

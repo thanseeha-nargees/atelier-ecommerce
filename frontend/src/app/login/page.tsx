@@ -21,7 +21,7 @@ export default function CustomerLoginPage() {
     >
       <Suspense
         fallback={
-          <div className="mt-9 h-64 w-full animate-pulse bg-surface" />
+          <div className="mt-9 h-64 w-full animate-pulse bg-[#E8E2DA]" />
         }
       >
         <CustomerLoginForm />

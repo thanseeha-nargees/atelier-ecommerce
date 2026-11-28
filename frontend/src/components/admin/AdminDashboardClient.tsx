@@ -103,13 +103,13 @@ export function AdminDashboardClient() {
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
               href="/admin/products/new"
-              className="bg-foreground px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.2em] text-background transition-colors hover:bg-muted-brown"
+              className="rounded-md bg-foreground px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.2em] text-background transition-colors hover:bg-muted-brown"
             >
               Add Product
             </Link>
             <Link
               href="/admin/products"
-              className="border border-hairline px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.2em] text-foreground transition-colors hover:border-foreground"
+              className="rounded-md border border-hairline px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.2em] text-foreground transition-colors hover:border-foreground"
             >
               Manage Products
             </Link>
@@ -148,7 +148,7 @@ export function AdminDashboardClient() {
             <button
               type="button"
               onClick={() => setReloadTick((t) => t + 1)}
-              className="mt-4 border border-foreground px-5 py-2 text-[11px] font-medium uppercase tracking-[0.2em] text-foreground hover:bg-foreground hover:text-background"
+              className="mt-4 rounded-md border border-foreground px-5 py-2 text-[11px] font-medium uppercase tracking-[0.2em] text-foreground hover:bg-foreground hover:text-background"
             >
               Retry
             </button>
@@ -163,7 +163,7 @@ export function AdminDashboardClient() {
             </p>
             <Link
               href="/admin/products/new"
-              className="mt-6 inline-block bg-foreground px-6 py-3 text-[11px] font-medium uppercase tracking-[0.22em] text-background transition-colors hover:bg-muted-brown"
+              className="mt-6 inline-block rounded-md bg-foreground px-6 py-3 text-[11px] font-medium uppercase tracking-[0.22em] text-background transition-colors hover:bg-muted-brown"
             >
               Add First Product
             </Link>

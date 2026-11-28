@@ -50,7 +50,7 @@ export function NewsletterSection() {
             />
             <button
               type="submit"
-              className="bg-foreground px-7 py-3 text-[11px] font-medium uppercase tracking-[0.22em] text-background transition-colors hover:bg-muted-brown"
+              className="rounded-md bg-foreground px-7 py-3 text-[11px] font-medium uppercase tracking-[0.22em] text-background transition-colors hover:bg-muted-brown"
             >
               Subscribe
             </button>

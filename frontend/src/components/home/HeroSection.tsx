@@ -1,50 +1,58 @@
 import Image from "next/image";
+import Link from "next/link";
 
 export function HeroSection() {
   return (
-    <section className="relative overflow-hidden border-b border-hairline">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 py-16 lg:grid-cols-12 lg:gap-16 lg:px-10 lg:py-24">
-        {/* Editorial Copy */}
-        <div className="lg:col-span-5">
-          <p className="text-[11px] font-medium uppercase tracking-[0.26em] text-warm-taupe">
-            Autumn / Winter House Edit
-          </p>
-          <h1 className="mt-5 font-serif text-4xl font-normal leading-[1.08] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-            Quiet Forms,{" "}
-            <span className="italic text-muted-brown">Enduring</span> Craft.
-          </h1>
-          <p className="mt-6 max-w-md text-sm leading-7 text-muted-brown sm:text-base">
-            ATELIER brings together tailored apparel, horology, leather goods,
-            and tactile objects for daily living — curated with restraint and
-            lasting materiality.
-          </p>
-          <div className="mt-10 flex flex-wrap items-center gap-6">
-            <a
-              href="#categories"
-              className="inline-flex items-center justify-center bg-foreground px-8 py-3.5 text-[11px] font-medium uppercase tracking-[0.22em] text-background transition-colors hover:bg-muted-brown"
-            >
-              Shop Now
-            </a>
-            <a
-              href="#brand-story"
-              className="text-[11px] font-medium uppercase tracking-[0.22em] text-foreground underline decoration-hairline underline-offset-8 transition-colors hover:text-muted-brown hover:decoration-muted-brown"
-            >
-              The House Story
-            </a>
-          </div>
-        </div>
+    <section className="relative overflow-hidden border-b border-hairline bg-burgundy-deep text-white">
+      <div className="relative min-h-screen w-full">
+        <Image
+          src="/images/hero-atelier.jpg"
+          alt="ATELIER minimalist sunlit studio with tailored ivory linen coat and travertine plinth"
+          fill
+          preload
+          sizes="100vw"
+          className="object-cover object-center"
+        />
 
-        {/* Hero Visual */}
-        <div className="lg:col-span-7">
-          <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface">
-            <Image
-              src="/images/hero-atelier.jpg"
-              alt="ATELIER minimalist sunlit studio with tailored ivory linen coat and travertine plinth"
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 58vw"
-              className="object-cover"
-            />
+        {/* Editorial Burgundy & Charcoal Scrim */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#3D0014]/90 via-[#3D0014]/60 to-[#1B1C1A]/25"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-[#3D0014]/70 via-transparent to-transparent lg:hidden"
+        />
+
+        <div className="relative z-10 mx-auto flex min-h-screen max-w-7xl items-center px-6 pb-20 pt-32 sm:pb-24 sm:pt-36 lg:px-10 lg:pb-28 lg:pt-40">
+          <div className="max-w-xl">
+            <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-[#D8C4A8]">
+              ATELIER · Curated House Edit
+            </p>
+            <h1 className="mt-5 font-serif text-4xl font-normal leading-[1.06] tracking-tight text-[#FBF9F6] sm:text-5xl lg:text-[64px]">
+              The Art of{" "}
+              <span className="italic text-[#D8C4A8]">Everyday</span> Living
+            </h1>
+            <p className="mt-6 max-w-md text-sm leading-7 text-[#FBF9F6]/85 sm:text-base">
+              Explore tailored clothing, watches, footwear, bags, botanical
+              beauty, and objects for home &amp; living—curated in a warm,
+              unhurried aesthetic.
+            </p>
+
+            <div className="mt-10 flex flex-wrap items-center gap-4 sm:gap-6">
+              <Link
+                href="/products"
+                className="inline-flex items-center justify-center rounded-full border border-[#FAF6F0] bg-[#FAF6F0] px-[42px] py-4 text-[11px] font-medium uppercase tracking-[0.22em] text-[#1C1215] transition-colors duration-300 hover:border-[#D8C4A8] hover:bg-[#D8C4A8]"
+              >
+                Explore Collection
+              </Link>
+              <a
+                href="#brand-story"
+                className="inline-flex items-center justify-center rounded-full border border-white/40 bg-transparent px-[42px] py-4 text-[11px] font-medium uppercase tracking-[0.22em] text-[#FAF6F0] transition-colors duration-300 hover:border-[#FAF6F0] hover:bg-white/10"
+              >
+                Discover ATELIER
+              </a>
+            </div>
           </div>
         </div>
       </div>

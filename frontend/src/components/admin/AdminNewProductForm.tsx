@@ -206,7 +206,7 @@ export function AdminNewProductForm() {
             <div className="flex gap-3">
               <Link
                 href="/admin/products"
-                className="bg-foreground px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.2em] text-background"
+                className="rounded-md bg-foreground px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.2em] text-background"
               >
                 View Products
               </Link>
@@ -604,7 +604,7 @@ export function AdminNewProductForm() {
                     type="button"
                     disabled={isSubmitting}
                     onClick={() => handleRemoveImage(item.id)}
-                    className="mt-2 border border-hairline py-1.5 text-[10px] font-medium uppercase tracking-[0.18em] text-muted-brown hover:border-foreground hover:text-foreground"
+                    className="mt-2 rounded-md border border-hairline py-1.5 text-[10px] font-medium uppercase tracking-[0.18em] text-muted-brown hover:border-foreground hover:text-foreground"
                   >
                     Remove
                   </button>
@@ -618,14 +618,14 @@ export function AdminNewProductForm() {
         <div className="flex items-center justify-end gap-4">
           <Link
             href="/admin/products"
-            className="border border-hairline px-6 py-3 text-[11px] font-medium uppercase tracking-[0.2em] text-muted-brown hover:border-foreground hover:text-foreground"
+            className="rounded-md border border-hairline px-6 py-3 text-[11px] font-medium uppercase tracking-[0.2em] text-muted-brown hover:border-foreground hover:text-foreground"
           >
             Cancel
           </Link>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="bg-foreground px-8 py-3 text-[11px] font-medium uppercase tracking-[0.24em] text-background transition-colors hover:bg-muted-brown disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-md bg-foreground px-8 py-3 text-[11px] font-medium uppercase tracking-[0.24em] text-background transition-colors hover:bg-muted-brown disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting ? "Uploading & Creating..." : "Create Product"}
           </button>

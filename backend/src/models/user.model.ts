@@ -25,6 +25,8 @@ export interface UserAttributes {
   welcomeEmailSentAt?: Date;
   welcomeEmailMessageId?: string;
   welcomeEmailError?: string;
+  passwordResetTokenHash?: string;
+  passwordResetExpiresAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -95,12 +97,23 @@ const userSchema = new Schema<UserDocument>(
       type: String,
       trim: true,
     },
+    passwordResetTokenHash: {
+      type: String,
+      select: false,
+      index: true,
+    },
+    passwordResetExpiresAt: {
+      type: Date,
+      select: false,
+    },
   },
   {
     timestamps: true,
     toJSON: {
       transform(_doc, ret: Record<string, unknown>) {
         delete ret.password;
+        delete ret.passwordResetTokenHash;
+        delete ret.passwordResetExpiresAt;
         delete ret.__v;
         return ret;
       },
@@ -108,6 +121,8 @@ const userSchema = new Schema<UserDocument>(
     toObject: {
       transform(_doc, ret: Record<string, unknown>) {
         delete ret.password;
+        delete ret.passwordResetTokenHash;
+        delete ret.passwordResetExpiresAt;
         delete ret.__v;
         return ret;
       },

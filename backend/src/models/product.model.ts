@@ -160,6 +160,7 @@ const productSchema = new Schema<ProductDocument>(
 );
 
 productSchema.index({ isActive: 1, category: 1, price: 1 });
+productSchema.index({ isActive: 1, createdAt: -1 });
 productSchema.index({ name: 1 });
 
 export const Product: Model<ProductDocument> =

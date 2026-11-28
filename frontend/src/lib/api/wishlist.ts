@@ -1,4 +1,5 @@
 import type { WishlistData, WishlistResponse } from "@/types/wishlist";
+import { dedupeInFlight } from "./dedupe";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") ??
@@ -30,27 +31,32 @@ export async function fetchWishlist(
   token: string,
   signal?: AbortSignal,
 ): Promise<WishlistData> {
-  const response = await fetch(`${API_BASE_URL}/wishlist`, {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: "application/json",
+  return dedupeInFlight(
+    `wishlist:${token}`,
+    async () => {
+      const response = await fetch(`${API_BASE_URL}/wishlist`, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/json",
+        },
+        cache: "no-store",
+      });
+
+      if (!response.ok) {
+        throw new Error(
+          await parseWishlistError(
+            response,
+            `Unable to load wishlist (${response.status})`,
+          ),
+        );
+      }
+
+      const payload = (await response.json()) as WishlistResponse;
+      return payload.data;
     },
-    cache: "no-store",
     signal,
-  });
-
-  if (!response.ok) {
-    throw new Error(
-      await parseWishlistError(
-        response,
-        `Unable to load wishlist (${response.status})`,
-      ),
-    );
-  }
-
-  const payload = (await response.json()) as WishlistResponse;
-  return payload.data;
+  );
 }
 
 export async function addToWishlist(

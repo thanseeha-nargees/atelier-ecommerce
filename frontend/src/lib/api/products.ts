@@ -5,6 +5,7 @@ import type {
   ProductListResponse,
   ProductSortOption,
 } from "@/types/product";
+import { dedupeInFlight } from "./dedupe";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") ??
@@ -72,25 +73,30 @@ export async function fetchProducts(
   const queryString = query.toString();
   const url = `${API_BASE_URL}/products${queryString ? `?${queryString}` : ""}`;
 
-  const response = await fetch(url, {
-    method: "GET",
-    headers: {
-      Accept: "application/json",
+  return dedupeInFlight(
+    `products:${url}`,
+    async () => {
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+        },
+        cache: "no-store",
+      });
+
+      if (!response.ok) {
+        throw new Error(
+          await extractApiErrorMessage(
+            response,
+            `Unable to load products (${response.status})`,
+          ),
+        );
+      }
+
+      return (await response.json()) as ProductListResponse;
     },
-    cache: "no-store",
     signal,
-  });
-
-  if (!response.ok) {
-    throw new Error(
-      await extractApiErrorMessage(
-        response,
-        `Unable to load products (${response.status})`,
-      ),
-    );
-  }
-
-  return (await response.json()) as ProductListResponse;
+  );
 }
 
 export async function fetchProductBySlug(

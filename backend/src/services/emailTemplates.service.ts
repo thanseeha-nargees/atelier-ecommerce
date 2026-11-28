@@ -329,3 +329,87 @@ export function buildOrderConfirmationEmailTemplate(params: {
 
   return { subject, htmlContent, textContent };
 }
+
+export function buildPasswordResetEmailTemplate(params: {
+  customerName: string;
+  resetUrl: string;
+  expiresInMinutes: number;
+}): EmailTemplateOutput {
+  const safeName = escapeHtml(params.customerName.trim() || "Valued Guest");
+  const safeResetUrl = sanitizeHttpUrl(params.resetUrl) ?? "http://localhost:3000/forgot-password";
+  const subject = "Reset Your ATELIER Password";
+
+  const htmlContent = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${subject}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#FBF9F6;color:#1B1C1A;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#FBF9F6;padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background-color:#FFFFFF;border:1px solid #D8C4A8;">
+          <tr>
+            <td style="padding:32px 32px 24px 32px;border-bottom:1px solid #D8C4A8;text-align:center;">
+              <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:24px;letter-spacing:0.28em;color:#3D0014;">ATELIER</p>
+              <p style="margin:8px 0 0 0;font-size:10px;letter-spacing:0.22em;text-transform:uppercase;color:#615E58;">Account Security</p>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding:36px 32px;">
+              <p style="margin:0 0 12px 0;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#5A1428;">Password Reset</p>
+              <h1 style="margin:0 0 18px 0;font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:400;line-height:1.25;color:#1B1C1A;">Reset Your Password</h1>
+              <p style="margin:0 0 16px 0;font-size:14px;line-height:1.7;color:#615E58;">
+                Hello ${safeName},
+              </p>
+              <p style="margin:0 0 24px 0;font-size:14px;line-height:1.7;color:#615E58;">
+                We received a request to reset the password for your ATELIER customer account. Use the button below to choose a new password. This link is valid for ${params.expiresInMinutes} minutes and can be used only once.
+              </p>
+
+              <table role="presentation" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="background-color:#3D0014;">
+                    <a href="${escapeHtml(safeResetUrl)}" style="display:inline-block;padding:14px 28px;font-size:11px;font-weight:600;letter-spacing:0.22em;text-transform:uppercase;color:#FFFFFF;text-decoration:none;">
+                      Reset Password
+                    </a>
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin:24px 0 0 0;font-size:12px;line-height:1.6;color:#615E58;">
+                If you did not request a password reset, you can safely ignore this email—your existing password remains unchanged.
+              </p>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding:20px 32px;border-top:1px solid #D8C4A8;background-color:#E8E2DA;text-align:center;">
+              <p style="margin:0;font-size:11px;line-height:1.6;color:#615E58;">
+                ATELIER House · Automated Account Security Notice
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+  const textContent = [
+    "ATELIER — Reset Your Password",
+    "",
+    `Hello ${params.customerName.trim() || "Valued Guest"},`,
+    "",
+    "We received a request to reset the password for your ATELIER customer account.",
+    `This link is valid for ${params.expiresInMinutes} minutes and can be used only once:`,
+    safeResetUrl,
+    "",
+    "If you did not request a password reset, you can safely ignore this email.",
+  ].join("\n");
+
+  return { subject, htmlContent, textContent };
+}

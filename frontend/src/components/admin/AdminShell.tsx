@@ -175,13 +175,13 @@ export function AdminShell({ title, subtitle, children }: AdminShellProps) {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Header */}
         <header className="sticky top-0 z-30 border-b border-hairline bg-background/95 backdrop-blur-md">
-          <div className="flex h-20 items-center justify-between gap-4 px-6 lg:px-10">
-            <div className="flex items-center gap-4">
+          <div className="flex h-20 items-center justify-between gap-3 px-4 sm:gap-4 sm:px-6 lg:px-10">
+            <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
               <button
                 type="button"
                 onClick={() => setSidebarOpen((prev) => !prev)}
                 aria-label="Toggle admin menu"
-                className="p-2 text-foreground lg:hidden"
+                className="shrink-0 p-2 text-foreground lg:hidden"
               >
                 <svg
                   className="h-5 w-5"
@@ -198,8 +198,8 @@ export function AdminShell({ title, subtitle, children }: AdminShellProps) {
                 </svg>
               </button>
 
-              <div>
-                <h1 className="font-serif text-2xl font-normal tracking-tight text-foreground sm:text-3xl">
+              <div className="min-w-0">
+                <h1 className="truncate font-serif text-xl font-normal tracking-tight text-foreground sm:text-3xl">
                   {title}
                 </h1>
                 {subtitle ? (
@@ -223,7 +223,7 @@ export function AdminShell({ title, subtitle, children }: AdminShellProps) {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="border border-hairline bg-transparent px-4 py-2 text-[11px] font-medium uppercase tracking-[0.2em] text-foreground transition-colors hover:border-foreground hover:bg-foreground hover:text-background"
+                className="rounded-md border border-hairline bg-transparent px-4 py-2 text-[11px] font-medium uppercase tracking-[0.2em] text-foreground transition-colors hover:border-foreground hover:bg-foreground hover:text-background"
               >
                 Logout
               </button>

@@ -173,7 +173,7 @@ export function AdminLoginForm() {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full bg-foreground px-6 py-3.5 text-[11px] font-medium uppercase tracking-[0.24em] text-background transition-colors hover:bg-muted-brown disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full rounded-md bg-foreground px-6 py-3.5 text-[11px] font-medium uppercase tracking-[0.24em] text-background transition-colors hover:bg-muted-brown disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isSubmitting ? "Signing In..." : "Sign In"}
       </button>

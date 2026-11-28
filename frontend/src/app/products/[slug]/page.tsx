@@ -11,10 +11,12 @@ export const metadata: Metadata = {
 
 function ProductDetailFallback() {
   return (
-    <div className="mx-auto max-w-7xl px-6 py-12 lg:px-10 lg:py-16">
-      <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-        <div className="aspect-[4/5] w-full animate-pulse bg-surface lg:col-span-7" />
-        <div className="space-y-4 lg:col-span-5">
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-10 lg:py-12">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="lg:col-span-6">
+          <div className="mx-auto aspect-[4/5] w-full max-w-[480px] animate-pulse bg-surface lg:mx-0 lg:max-w-[490px]" />
+        </div>
+        <div className="space-y-4 lg:col-span-6 lg:max-w-[460px]">
           <div className="h-8 w-3/4 animate-pulse bg-surface" />
           <div className="h-6 w-32 animate-pulse bg-surface" />
           <div className="h-28 w-full animate-pulse bg-surface" />

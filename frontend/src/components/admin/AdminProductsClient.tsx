@@ -143,7 +143,7 @@ export function AdminProductsClient() {
           ) : null}
           <Link
             href="/admin/products/new"
-            className="bg-foreground px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.2em] text-background transition-colors hover:bg-muted-brown"
+            className="rounded-md bg-foreground px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.2em] text-background transition-colors hover:bg-muted-brown"
           >
             + Add Product
           </Link>
@@ -179,7 +179,7 @@ export function AdminProductsClient() {
             <button
               type="button"
               onClick={() => setReloadTick((t) => t + 1)}
-              className="mt-5 bg-foreground px-6 py-2.5 text-[11px] font-medium uppercase tracking-[0.2em] text-background"
+              className="mt-5 rounded-md bg-foreground px-6 py-2.5 text-[11px] font-medium uppercase tracking-[0.2em] text-background"
             >
               Retry
             </button>
@@ -199,7 +199,7 @@ export function AdminProductsClient() {
             {!debouncedSearch ? (
               <Link
                 href="/admin/products/new"
-                className="mt-6 inline-block bg-foreground px-6 py-3 text-[11px] font-medium uppercase tracking-[0.22em] text-background"
+                className="mt-6 inline-block rounded-md bg-foreground px-6 py-3 text-[11px] font-medium uppercase tracking-[0.22em] text-background"
               >
                 Add Product
               </Link>
@@ -292,7 +292,7 @@ export function AdminProductsClient() {
                                 setActionMessage(null);
                                 setEditingProduct(product);
                               }}
-                              className="border border-hairline px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.18em] text-foreground transition-colors hover:border-foreground"
+                              className="rounded-md border border-hairline px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.18em] text-foreground transition-colors hover:border-foreground"
                             >
                               Edit
                             </button>
@@ -300,7 +300,7 @@ export function AdminProductsClient() {
                               type="button"
                               disabled={isDeleting}
                               onClick={() => handleDelete(product)}
-                              className="border border-hairline px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.18em] text-muted-brown transition-colors hover:border-foreground hover:text-foreground disabled:opacity-50"
+                              className="rounded-md border border-hairline px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.18em] text-muted-brown transition-colors hover:border-foreground hover:text-foreground disabled:opacity-50"
                             >
                               {isDeleting ? "Deleting..." : "Delete"}
                             </button>
@@ -319,7 +319,7 @@ export function AdminProductsClient() {
                   type="button"
                   disabled={listState.pagination.page <= 1}
                   onClick={() => setPage((p) => p - 1)}
-                  className="border border-hairline px-4 py-2 text-[11px] uppercase tracking-[0.18em] disabled:opacity-40"
+                  className="rounded-md border border-hairline px-4 py-2 text-[11px] uppercase tracking-[0.18em] disabled:opacity-40"
                 >
                   Previous
                 </button>
@@ -333,7 +333,7 @@ export function AdminProductsClient() {
                     listState.pagination.page >= listState.pagination.totalPages
                   }
                   onClick={() => setPage((p) => p + 1)}
-                  className="border border-hairline px-4 py-2 text-[11px] uppercase tracking-[0.18em] disabled:opacity-40"
+                  className="rounded-md border border-hairline px-4 py-2 text-[11px] uppercase tracking-[0.18em] disabled:opacity-40"
                 >
                   Next
                 </button>

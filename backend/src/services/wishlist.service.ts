@@ -44,7 +44,7 @@ export async function addToWishlist(
   const wishlist = await Wishlist.findOneAndUpdate(
     { user: userId },
     { $addToSet: { products: product._id } },
-    { new: true, upsert: true },
+    { returnDocument: "after", upsert: true },
   ).exec();
 
   return formatWishlist(wishlist);
@@ -57,7 +57,7 @@ export async function removeFromWishlist(
   const wishlist = await Wishlist.findOneAndUpdate(
     { user: userId },
     { $pull: { products: productId } },
-    { new: true },
+    { returnDocument: "after" },
   ).exec();
 
   return formatWishlist(wishlist);

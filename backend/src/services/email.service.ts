@@ -3,6 +3,7 @@ import { Order, type OrderDocument } from "../models/order.model.js";
 import { User } from "../models/user.model.js";
 import {
   buildOrderConfirmationEmailTemplate,
+  buildPasswordResetEmailTemplate,
   buildWelcomeEmailTemplate,
 } from "./emailTemplates.service.js";
 import { generateOrderInvoicePdf } from "./invoice.service.js";
@@ -156,7 +157,7 @@ export async function sendWelcomeEmailForUser(userId: string): Promise<void> {
       {
         $set: { welcomeEmailStatus: "sending" },
       },
-      { new: true },
+      { returnDocument: "after" },
     ).exec();
 
     if (!claimedUser) {
@@ -230,7 +231,7 @@ export async function sendOrderConfirmationEmailForOrder(
       {
         $set: { confirmationEmailStatus: "sending" },
       },
-      { new: true },
+      { returnDocument: "after" },
     ).exec();
 
     if (!claimedOrder) {
@@ -314,4 +315,36 @@ export async function sendOrderConfirmationEmailForOrder(
       error instanceof Error ? error.message : "unknown",
     );
   }
+}
+
+/**
+ * Sends a single-use password reset email via Brevo without logging tokens or API keys.
+ */
+export async function sendPasswordResetEmail(params: {
+  email: string;
+  name: string;
+  resetUrl: string;
+  expiresInMinutes: number;
+}): Promise<SendEmailResult> {
+  const template = buildPasswordResetEmailTemplate({
+    customerName: params.name,
+    resetUrl: params.resetUrl,
+    expiresInMinutes: params.expiresInMinutes,
+  });
+
+  const result = await sendBrevoTransactionalEmail({
+    toEmail: params.email,
+    toName: params.name,
+    subject: template.subject,
+    htmlContent: template.htmlContent,
+    textContent: template.textContent,
+  });
+
+  if (result.sent) {
+    console.info("[email] password_reset sent");
+  } else {
+    console.warn(`[email] password_reset not_sent reason=${result.error ?? "unknown"}`);
+  }
+
+  return result;
 }

@@ -10,12 +10,13 @@ import type { AssistantChatInput, AssistantHistoryItem } from "../validators/ass
 
 const MAX_RETRIEVED_PRODUCTS = 6;
 const MAX_RECOMMENDATIONS = 4;
-const GEMINI_ATTEMPT_TIMEOUT_MS = 10_000;
-const GEMINI_TOTAL_BUDGET_MS = 22_000;
+const GEMINI_ATTEMPT_TIMEOUT_MS = 7_000;
+const GEMINI_TOTAL_BUDGET_MS = 20_000;
 const GEMINI_FALLBACK_MODELS = [
-  "gemini-3.6-flash",
-  "gemini-3.5-flash",
   "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
+  "gemini-flash-lite-latest",
+  "gemini-3-flash-preview",
 ] as const;
 const RETRYABLE_UPSTREAM_STATUSES = new Set([429, 502, 503, 504]);
 
