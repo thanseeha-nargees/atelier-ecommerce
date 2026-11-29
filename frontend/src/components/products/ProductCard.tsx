@@ -8,7 +8,6 @@ import { useState } from "react";
 import { addToCart } from "@/lib/api/cart";
 import { getCustomerSession } from "@/lib/auth/storage";
 import { formatPrice, getDiscountPercentage } from "@/lib/format";
-import { useCanHover } from "@/lib/hooks/useCanHover";
 import type { Product } from "@/types/product";
 
 interface ProductCardProps {
@@ -17,8 +16,7 @@ interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
   const router = useRouter();
-  const prefersReducedMotion = Boolean(useReducedMotion());
-  const canHover = useCanHover();
+  const prefersReducedMotion = useReducedMotion();
   const [isHovered, setIsHovered] = useState(false);
   const [hasHovered, setHasHovered] = useState(false);
   const [selectedSize, setSelectedSize] = useState<string | undefined>(
@@ -75,57 +73,35 @@ export function ProductCard({ product }: ProductCardProps) {
     }
   }
 
-  const enableHoverMotion = canHover && !prefersReducedMotion;
-
   return (
     <motion.article
-      initial={
-        prefersReducedMotion ? false : { opacity: 0, y: 22, scale: 0.96 }
-      }
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: "some" }}
-      whileHover={enableHoverMotion ? { y: -5 } : undefined}
-      whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={prefersReducedMotion ? undefined : { y: -5 }}
+      transition={{ type: "spring", stiffness: 300, damping: 24 }}
       className="group flex flex-col"
     >
       <div
-        onMouseEnter={
-          canHover
-            ? () => {
-                setIsHovered(true);
-                setHasHovered(true);
-              }
-            : undefined
-        }
-        onMouseLeave={canHover ? () => setIsHovered(false) : undefined}
+        onMouseEnter={() => {
+          setIsHovered(true);
+          setHasHovered(true);
+        }}
+        onMouseLeave={() => setIsHovered(false)}
         className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-surface"
       >
         <Link href={detailHref} className="relative block h-full w-full">
           {primaryImage?.secure_url ? (
-            <motion.div
-              initial={prefersReducedMotion ? false : { scale: 1.05 }}
-              whileInView={{ scale: 1 }}
-              viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              className="relative h-full w-full"
-            >
-              <Image
-                src={primaryImage.secure_url}
-                alt={primaryImage.alt || product.name}
-                fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                className={`object-cover transition-[transform,opacity] duration-700 ease-out ${
-                  canHover && secondaryImage?.secure_url
-                    ? "opacity-100 group-hover:scale-105 group-hover:opacity-0"
-                    : canHover
-                      ? "group-hover:scale-105"
-                      : ""
-                }`}
-              />
-            </motion.div>
+            <Image
+              src={primaryImage.secure_url}
+              alt={primaryImage.alt || product.name}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+              className={`object-cover transition-[transform,opacity] duration-700 ease-out ${
+                secondaryImage?.secure_url
+                  ? "opacity-100 group-hover:scale-105 group-hover:opacity-0"
+                  : "group-hover:scale-105"
+              }`}
+            />
           ) : null}
-          {canHover && hasHovered && secondaryImage?.secure_url ? (
+          {hasHovered && secondaryImage?.secure_url ? (
             <Image
               src={secondaryImage.secure_url}
               alt={secondaryImage.alt || `${product.name} alternate view`}
@@ -143,7 +119,7 @@ export function ProductCard({ product }: ProductCardProps) {
         ) : null}
 
         <AnimatePresence>
-          {canHover && isHovered && product.sizes.length > 0 ? (
+          {isHovered && product.sizes.length > 0 ? (
             <motion.div
               initial={prefersReducedMotion ? { opacity: 1 } : { y: "100%" }}
               animate={{ y: 0, opacity: 1 }}

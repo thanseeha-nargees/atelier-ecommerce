@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
@@ -249,7 +248,6 @@ function RelatedCarouselCard({
 
 export function ProductDetailClient() {
   const router = useRouter();
-  const prefersReducedMotion = Boolean(useReducedMotion());
   const searchParams = useSearchParams();
   const params = useParams<{ slug: string }>();
   const rawSlug = params?.slug ?? "";
@@ -782,27 +780,14 @@ export function ProductDetailClient() {
             className="group relative aspect-[4/5] w-full overflow-hidden border border-hairline/70 bg-surface select-none"
           >
             {activeImage?.secure_url ? (
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={activeImage.public_id || safeImageIndex}
-                  initial={
-                    prefersReducedMotion ? false : { opacity: 0, scale: 0.988 }
-                  }
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={prefersReducedMotion ? undefined : { opacity: 0 }}
-                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                  className="relative h-full w-full"
-                >
-                  <Image
-                    src={activeImage.secure_url}
-                    alt={activeImage.alt || product.name}
-                    fill
-                    preload
-                    sizes="(max-width: 767px) 100vw, 500px"
-                    className="object-cover transition-transform duration-700 ease-out"
-                  />
-                </motion.div>
-              </AnimatePresence>
+              <Image
+                src={activeImage.secure_url}
+                alt={activeImage.alt || product.name}
+                fill
+                preload
+                sizes="(max-width: 767px) 100vw, 500px"
+                className="object-cover transition-transform duration-700 ease-out"
+              />
             ) : null}
 
             {hasDiscount ? (

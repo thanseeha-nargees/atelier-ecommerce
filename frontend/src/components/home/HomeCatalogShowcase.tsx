@@ -15,25 +15,42 @@ import {
 import { getCustomerSession } from "@/lib/auth/storage";
 import { ATELIER_CATEGORIES } from "@/lib/categories";
 import { formatPrice, getDiscountPercentage } from "@/lib/format";
-import { useCanHover } from "@/lib/hooks/useCanHover";
 import type { Product, ProductCategory } from "@/types/product";
+
+const homeGridVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.04,
+    },
+  },
+};
+
+const homeCardVariants = {
+  hidden: { opacity: 0, y: 12 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.32,
+      ease: [0.22, 1, 0.36, 1] as const,
+    },
+  },
+};
 
 function HomeProductCard({
   product,
   isWishlisted,
   onToggleWishlist,
   isAboveFold = false,
-  index = 0,
 }: {
   product: Product;
   isWishlisted: boolean;
   onToggleWishlist: (product: Product) => Promise<void>;
   isAboveFold?: boolean;
-  index?: number;
 }) {
   const router = useRouter();
-  const prefersReducedMotion = Boolean(useReducedMotion());
-  const canHover = useCanHover();
+  const prefersReducedMotion = useReducedMotion();
   const [isHovered, setIsHovered] = useState(false);
   const [hasHovered, setHasHovered] = useState(false);
   const [selectedSize, setSelectedSize] = useState<string | undefined>(
@@ -101,63 +118,37 @@ function HomeProductCard({
     }
   }
 
-  const enableHoverMotion = canHover && !prefersReducedMotion;
-  const revealDelay = canHover ? Math.min(index, 3) * 0.05 : Math.min(index % 2, 1) * 0.05;
-
   return (
     <motion.article
-      initial={
-        prefersReducedMotion ? false : { opacity: 0, y: 24, scale: 0.96 }
-      }
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: "some" }}
-      whileHover={enableHoverMotion ? { y: -5 } : undefined}
-      whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
-      transition={{
-        duration: 0.48,
-        delay: prefersReducedMotion ? 0 : revealDelay,
-        ease: [0.22, 1, 0.36, 1],
-      }}
+      variants={homeCardVariants}
+      whileHover={prefersReducedMotion ? undefined : { y: -5 }}
+      transition={{ type: "spring", stiffness: 300, damping: 24 }}
       className="group flex flex-col rounded-2xl border border-[#E5DACB]/60 bg-background p-3.5 transition-colors hover:border-burgundy/40"
     >
       <div
-        onMouseEnter={
-          canHover
-            ? () => {
-                setIsHovered(true);
-                setHasHovered(true);
-              }
-            : undefined
-        }
-        onMouseLeave={canHover ? () => setIsHovered(false) : undefined}
+        onMouseEnter={() => {
+          setIsHovered(true);
+          setHasHovered(true);
+        }}
+        onMouseLeave={() => setIsHovered(false)}
         className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-surface"
       >
         <Link href={detailHref} className="relative block h-full w-full">
           {primaryImage?.secure_url ? (
-            <motion.div
-              initial={prefersReducedMotion ? false : { scale: 1.05 }}
-              whileInView={{ scale: 1 }}
-              viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="relative h-full w-full"
-            >
-              <Image
-                src={primaryImage.secure_url}
-                alt={primaryImage.alt || product.name}
-                fill
-                loading={isAboveFold ? "eager" : "lazy"}
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                className={`object-cover transition-[transform,opacity] duration-700 ease-out ${
-                  canHover && secondaryImage?.secure_url
-                    ? "opacity-100 group-hover:scale-105 group-hover:opacity-0"
-                    : canHover
-                      ? "group-hover:scale-105"
-                      : ""
-                }`}
-              />
-            </motion.div>
+            <Image
+              src={primaryImage.secure_url}
+              alt={primaryImage.alt || product.name}
+              fill
+              loading={isAboveFold ? "eager" : "lazy"}
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+              className={`object-cover transition-[transform,opacity] duration-700 ease-out ${
+                secondaryImage?.secure_url
+                  ? "opacity-100 group-hover:scale-105 group-hover:opacity-0"
+                  : "group-hover:scale-105"
+              }`}
+            />
           ) : null}
-          {canHover && hasHovered && secondaryImage?.secure_url ? (
+          {hasHovered && secondaryImage?.secure_url ? (
             <Image
               src={secondaryImage.secure_url}
               alt={secondaryImage.alt || `${product.name} alternate view`}
@@ -176,8 +167,8 @@ function HomeProductCard({
 
         <motion.button
           type="button"
-          whileHover={enableHoverMotion ? { scale: 1.15 } : undefined}
-          whileTap={prefersReducedMotion ? undefined : { scale: 0.85 }}
+          whileHover={prefersReducedMotion ? undefined : { scale: 1.15 }}
+          whileTap={prefersReducedMotion ? undefined : { scale: 0.8 }}
           onClick={handleWishlistClick}
           disabled={isSavingWishlist}
           aria-label={isWishlisted ? "Remove from wishlist" : "Save to wishlist"}
@@ -200,7 +191,7 @@ function HomeProductCard({
         </motion.button>
 
         <AnimatePresence>
-          {canHover && isHovered && product.sizes.length > 0 ? (
+          {isHovered && product.sizes.length > 0 ? (
             <motion.div
               initial={prefersReducedMotion ? { opacity: 1 } : { y: "100%" }}
               animate={{ y: 0, opacity: 1 }}
@@ -514,7 +505,13 @@ export function HomeCatalogShowcase() {
               </p>
             </div>
           ) : (
-            <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <motion.div
+              variants={homeGridVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: "some" }}
+              className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
+            >
               {featuredProducts.map((product, index) => (
                 <HomeProductCard
                   key={product._id}
@@ -522,10 +519,9 @@ export function HomeCatalogShowcase() {
                   isWishlisted={wishlistIds.has(product._id)}
                   onToggleWishlist={handleToggleWishlist}
                   isAboveFold={index < 4}
-                  index={index}
                 />
               ))}
-            </div>
+            </motion.div>
           )}
         </div>
       </section>

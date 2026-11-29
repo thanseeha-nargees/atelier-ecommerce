@@ -15,7 +15,6 @@ import {
 import { getCustomerSession } from "@/lib/auth/storage";
 import { ATELIER_CATEGORIES } from "@/lib/categories";
 import { formatPrice, getDiscountPercentage } from "@/lib/format";
-import { useCanHover } from "@/lib/hooks/useCanHover";
 import {
   PRODUCT_CATEGORIES,
   type Product,
@@ -43,24 +42,42 @@ function toBackendSort(sort: ListingSortValue): ProductSortOption {
   return sort === "featured" ? "newest" : sort;
 }
 
+const productGridVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.04,
+    },
+  },
+};
+
+const productCardVariants = {
+  hidden: { opacity: 0, y: 12 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.32,
+      ease: [0.22, 1, 0.36, 1] as const,
+    },
+  },
+};
+
 function EditorialProductCard({
   product,
   isWishlisted,
   onToggleWishlist,
   isLcp = false,
   isAboveFold = false,
-  index = 0,
 }: {
   product: Product;
   isWishlisted: boolean;
   onToggleWishlist: (product: Product) => Promise<void>;
   isLcp?: boolean;
   isAboveFold?: boolean;
-  index?: number;
 }) {
   const router = useRouter();
-  const prefersReducedMotion = Boolean(useReducedMotion());
-  const canHover = useCanHover();
+  const prefersReducedMotion = useReducedMotion();
   const [isHovered, setIsHovered] = useState(false);
   const [hasHovered, setHasHovered] = useState(false);
   const [selectedColor, setSelectedColor] = useState<string | undefined>(
@@ -137,64 +154,38 @@ function EditorialProductCard({
     }
   }
 
-  const enableHoverMotion = canHover && !prefersReducedMotion;
-  const revealDelay = canHover ? Math.min(index, 3) * 0.045 : Math.min(index % 2, 1) * 0.05;
-
   return (
     <motion.article
-      initial={
-        prefersReducedMotion ? false : { opacity: 0, y: 22, scale: 0.96 }
-      }
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: "some" }}
-      whileHover={enableHoverMotion ? { y: -5 } : undefined}
-      whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
-      transition={{
-        duration: 0.45,
-        delay: prefersReducedMotion ? 0 : revealDelay,
-        ease: [0.22, 1, 0.36, 1],
-      }}
+      variants={productCardVariants}
+      whileHover={prefersReducedMotion ? undefined : { y: -5 }}
+      transition={{ type: "spring", stiffness: 300, damping: 24 }}
       className="group flex flex-col"
     >
       <div
-        onMouseEnter={
-          canHover
-            ? () => {
-                setIsHovered(true);
-                setHasHovered(true);
-              }
-            : undefined
-        }
-        onMouseLeave={canHover ? () => setIsHovered(false) : undefined}
+        onMouseEnter={() => {
+          setIsHovered(true);
+          setHasHovered(true);
+        }}
+        onMouseLeave={() => setIsHovered(false)}
         className="relative aspect-[3/4] w-full overflow-hidden rounded-xl border border-[#E5DACB]/60 bg-surface"
       >
         <Link href={detailHref} className="relative block h-full w-full">
           {primaryImage?.secure_url ? (
-            <motion.div
-              initial={isLcp || prefersReducedMotion ? false : { scale: 1.05 }}
-              whileInView={{ scale: 1 }}
-              viewport={{ once: true, amount: "some" }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              className="relative h-full w-full"
-            >
-              <Image
-                src={primaryImage.secure_url}
-                alt={primaryImage.alt || product.name}
-                fill
-                preload={isLcp}
-                loading={isAboveFold ? "eager" : "lazy"}
-                sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
-                className={`object-cover transition-[transform,opacity] duration-700 ease-out ${
-                  canHover && secondaryImage?.secure_url
-                    ? "opacity-100 group-hover:scale-105 group-hover:opacity-0"
-                    : canHover
-                      ? "group-hover:scale-105"
-                      : ""
-                }`}
-              />
-            </motion.div>
+            <Image
+              src={primaryImage.secure_url}
+              alt={primaryImage.alt || product.name}
+              fill
+              preload={isLcp}
+              loading={isAboveFold ? "eager" : "lazy"}
+              sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
+              className={`object-cover transition-[transform,opacity] duration-700 ease-out ${
+                secondaryImage?.secure_url
+                  ? "opacity-100 group-hover:scale-105 group-hover:opacity-0"
+                  : "group-hover:scale-105"
+              }`}
+            />
           ) : null}
-          {canHover && hasHovered && secondaryImage?.secure_url ? (
+          {hasHovered && secondaryImage?.secure_url ? (
             <Image
               src={secondaryImage.secure_url}
               alt={secondaryImage.alt || `${product.name} alternate view`}
@@ -213,8 +204,8 @@ function EditorialProductCard({
 
         <motion.button
           type="button"
-          whileHover={enableHoverMotion ? { scale: 1.15 } : undefined}
-          whileTap={prefersReducedMotion ? undefined : { scale: 0.85 }}
+          whileHover={prefersReducedMotion ? undefined : { scale: 1.15 }}
+          whileTap={prefersReducedMotion ? undefined : { scale: 0.8 }}
           onClick={handleWishlistClick}
           disabled={isTogglingWishlist}
           aria-label={isWishlisted ? "Remove from wishlist" : "Save to wishlist"}
@@ -237,7 +228,7 @@ function EditorialProductCard({
         </motion.button>
 
         <AnimatePresence>
-          {canHover && isHovered && product.sizes.length > 0 ? (
+          {isHovered && product.sizes.length > 0 ? (
             <motion.div
               initial={prefersReducedMotion ? { opacity: 1 } : { y: "100%" }}
               animate={{ y: 0, opacity: 1 }}
@@ -817,7 +808,10 @@ export function ProductListingClient() {
         ) : (
           <>
             {/* First Product Grid Group */}
-            <div
+            <motion.div
+              variants={productGridVariants}
+              initial="hidden"
+              animate="visible"
               className={`grid grid-cols-2 gap-x-5 gap-y-9 sm:gap-x-7 lg:gap-x-9 lg:gap-y-11 ${
                 gridDensity === "editorial" ? "lg:grid-cols-2" : "md:grid-cols-3 lg:grid-cols-4"
               }`}
@@ -830,10 +824,9 @@ export function ProductListingClient() {
                   onToggleWishlist={handleToggleWishlist}
                   isLcp={index === 0}
                   isAboveFold={index < 4}
-                  index={index}
                 />
               ))}
-            </div>
+            </motion.div>
 
             {/* Restrained Editorial Intermission Banner (authentic brand asset) */}
             {secondSplit.length > 0 ? (
@@ -872,21 +865,23 @@ export function ProductListingClient() {
 
             {/* Remaining Products */}
             {secondSplit.length > 0 ? (
-              <div
+              <motion.div
+                variants={productGridVariants}
+                initial="hidden"
+                animate="visible"
                 className={`grid grid-cols-2 gap-x-5 gap-y-9 sm:gap-x-7 lg:gap-x-9 lg:gap-y-11 ${
                   gridDensity === "editorial" ? "lg:grid-cols-2" : "md:grid-cols-3 lg:grid-cols-4"
                 }`}
               >
-                {secondSplit.map((product, index) => (
+                {secondSplit.map((product) => (
                   <EditorialProductCard
                     key={product._id}
                     product={product}
                     isWishlisted={wishlistIds.has(product._id)}
                     onToggleWishlist={handleToggleWishlist}
-                    index={index}
                   />
                 ))}
-              </div>
+              </motion.div>
             ) : null}
 
             {/* Progress Indicator & Discover More */}
