@@ -15,24 +15,25 @@ import {
 import { getCustomerSession } from "@/lib/auth/storage";
 import { ATELIER_CATEGORIES } from "@/lib/categories";
 import { formatPrice, getDiscountPercentage } from "@/lib/format";
+import { useCanHover } from "@/lib/hooks/useCanHover";
 import type { Product, ProductCategory } from "@/types/product";
 
 const homeGridVariants = {
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.04,
+      staggerChildren: 0.03,
     },
   },
 };
 
 const homeCardVariants = {
-  hidden: { opacity: 0, y: 12 },
+  hidden: { opacity: 0, y: 10 },
   visible: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.32,
+      duration: 0.26,
       ease: [0.22, 1, 0.36, 1] as const,
     },
   },
@@ -51,6 +52,7 @@ function HomeProductCard({
 }) {
   const router = useRouter();
   const prefersReducedMotion = useReducedMotion();
+  const canHover = useCanHover();
   const [isHovered, setIsHovered] = useState(false);
   const [hasHovered, setHasHovered] = useState(false);
   const [selectedSize, setSelectedSize] = useState<string | undefined>(
@@ -118,19 +120,25 @@ function HomeProductCard({
     }
   }
 
+  const enableHoverMotion = canHover && !prefersReducedMotion;
+
   return (
     <motion.article
       variants={homeCardVariants}
-      whileHover={prefersReducedMotion ? undefined : { y: -5 }}
+      whileHover={enableHoverMotion ? { y: -5 } : undefined}
       transition={{ type: "spring", stiffness: 300, damping: 24 }}
       className="group flex flex-col rounded-2xl border border-[#E5DACB]/60 bg-background p-3.5 transition-colors hover:border-burgundy/40"
     >
       <div
-        onMouseEnter={() => {
-          setIsHovered(true);
-          setHasHovered(true);
-        }}
-        onMouseLeave={() => setIsHovered(false)}
+        onMouseEnter={
+          canHover
+            ? () => {
+                setIsHovered(true);
+                setHasHovered(true);
+              }
+            : undefined
+        }
+        onMouseLeave={canHover ? () => setIsHovered(false) : undefined}
         className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-surface"
       >
         <Link href={detailHref} className="relative block h-full w-full">
@@ -141,20 +149,22 @@ function HomeProductCard({
               fill
               loading={isAboveFold ? "eager" : "lazy"}
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-              className={`object-cover transition-all duration-700 ease-out ${
-                secondaryImage?.secure_url
+              className={`object-cover transition-[transform,opacity] duration-700 ease-out ${
+                canHover && secondaryImage?.secure_url
                   ? "opacity-100 group-hover:scale-105 group-hover:opacity-0"
-                  : "group-hover:scale-105"
+                  : canHover
+                    ? "group-hover:scale-105"
+                    : ""
               }`}
             />
           ) : null}
-          {hasHovered && secondaryImage?.secure_url ? (
+          {canHover && hasHovered && secondaryImage?.secure_url ? (
             <Image
               src={secondaryImage.secure_url}
               alt={secondaryImage.alt || `${product.name} alternate view`}
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-              className="object-cover opacity-0 transition-all duration-700 ease-out group-hover:scale-105 group-hover:opacity-100"
+              className="object-cover opacity-0 transition-[transform,opacity] duration-700 ease-out group-hover:scale-105 group-hover:opacity-100"
             />
           ) : null}
         </Link>
@@ -167,13 +177,13 @@ function HomeProductCard({
 
         <motion.button
           type="button"
-          whileHover={prefersReducedMotion ? undefined : { scale: 1.15 }}
-          whileTap={prefersReducedMotion ? undefined : { scale: 0.8 }}
+          whileHover={enableHoverMotion ? { scale: 1.15 } : undefined}
+          whileTap={prefersReducedMotion ? undefined : { scale: 0.85 }}
           onClick={handleWishlistClick}
           disabled={isSavingWishlist}
           aria-label={isWishlisted ? "Remove from wishlist" : "Save to wishlist"}
           title={isWishlisted ? "Remove from wishlist" : "Save to wishlist"}
-          className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-md border border-hairline/80 bg-background/90 text-burgundy backdrop-blur-sm transition-colors hover:bg-burgundy hover:text-white disabled:opacity-60"
+          className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-md border border-hairline/80 bg-background/95 text-burgundy transition-colors hover:bg-burgundy hover:text-white disabled:opacity-60 lg:bg-background/90 lg:backdrop-blur-sm"
         >
           <svg
             className="h-4 w-4"
@@ -191,7 +201,7 @@ function HomeProductCard({
         </motion.button>
 
         <AnimatePresence>
-          {isHovered && product.sizes.length > 0 ? (
+          {canHover && isHovered && product.sizes.length > 0 ? (
             <motion.div
               initial={prefersReducedMotion ? { opacity: 1 } : { y: "100%" }}
               animate={{ y: 0, opacity: 1 }}

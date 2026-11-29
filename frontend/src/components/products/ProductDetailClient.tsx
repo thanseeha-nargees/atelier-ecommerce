@@ -191,7 +191,7 @@ function RelatedCarouselCard({
           onClick={handleWishlistClick}
           disabled={isTogglingWishlist}
           aria-label={isWishlisted ? "Remove from wishlist" : "Save to wishlist"}
-          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-md border border-hairline/80 bg-background/90 text-burgundy backdrop-blur-sm transition-colors hover:bg-burgundy hover:text-white disabled:opacity-60"
+          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-md border border-hairline/80 bg-background/95 text-burgundy transition-colors hover:bg-burgundy hover:text-white disabled:opacity-60 lg:bg-background/90 lg:backdrop-blur-sm"
         >
           <svg
             className="h-4 w-4"
@@ -804,7 +804,7 @@ export function ProductDetailClient() {
                 disabled={isSavingWishlist}
                 aria-label={isCurrentWishlisted ? "Remove from wishlist" : "Save to wishlist"}
                 title={isCurrentWishlisted ? "Remove from wishlist" : "Save to wishlist"}
-                className="flex h-9 w-9 items-center justify-center rounded-md border border-hairline bg-background/90 text-burgundy backdrop-blur-sm transition-colors hover:bg-burgundy hover:text-white disabled:opacity-60"
+                className="flex h-9 w-9 items-center justify-center rounded-md border border-hairline bg-background/95 text-burgundy transition-colors hover:bg-burgundy hover:text-white disabled:opacity-60 lg:bg-background/90 lg:backdrop-blur-sm"
               >
                 <svg
                   className="h-4 w-4"
@@ -826,7 +826,7 @@ export function ProductDetailClient() {
                 onClick={() => void handleShare()}
                 aria-label="Share product link"
                 title="Share product link"
-                className="flex h-9 w-9 items-center justify-center rounded-md border border-hairline bg-background/90 text-burgundy backdrop-blur-sm transition-colors hover:bg-burgundy hover:text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-md border border-hairline bg-background/95 text-burgundy transition-colors hover:bg-burgundy hover:text-white lg:bg-background/90 lg:backdrop-blur-sm"
               >
                 <svg
                   className="h-4 w-4"
@@ -884,7 +884,7 @@ export function ProductDetailClient() {
                       type="button"
                       onClick={() => setSelectedImageIndex(index)}
                       aria-label={`View image ${index + 1}`}
-                      className={`h-1.5 transition-all ${
+                      className={`h-1.5 transition-[width,background-color] duration-200 ${
                         index === safeImageIndex
                           ? "w-6 bg-burgundy"
                           : "w-1.5 bg-background/80"
@@ -905,7 +905,7 @@ export function ProductDetailClient() {
                   type="button"
                   onClick={() => setSelectedImageIndex(index)}
                   aria-label={`Select image ${index + 1}`}
-                  className={`relative aspect-[4/5] overflow-hidden rounded-md border bg-surface transition-all ${
+                  className={`relative aspect-[4/5] overflow-hidden rounded-md border bg-surface transition-[border-color,opacity] duration-200 ${
                     index === safeImageIndex
                       ? "border-burgundy ring-1 ring-burgundy"
                       : "border-hairline opacity-75 hover:opacity-100"

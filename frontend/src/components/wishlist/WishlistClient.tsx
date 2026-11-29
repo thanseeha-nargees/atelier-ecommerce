@@ -343,7 +343,7 @@ export function WishlistClient() {
                       onClick={() => void handleRemove(product)}
                       aria-label={`Remove ${product.name} from wishlist`}
                       title="Remove from wishlist"
-                      className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-md border border-[#D8C4A8] bg-[#FBF9F6]/90 text-[#3D0014] backdrop-blur-sm transition-colors hover:bg-[#3D0014] hover:text-[#FBF9F6] disabled:opacity-50 sm:right-3 sm:top-3"
+                      className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-md border border-[#D8C4A8] bg-[#FBF9F6]/95 text-[#3D0014] transition-colors hover:bg-[#3D0014] hover:text-[#FBF9F6] disabled:opacity-50 sm:right-3 sm:top-3 lg:bg-[#FBF9F6]/90 lg:backdrop-blur-sm"
                     >
                       <svg
                         className="h-3.5 w-3.5"
