@@ -1,5 +1,6 @@
 "use client";
 
+import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -24,6 +25,7 @@ interface WishlistViewState {
 
 export function WishlistClient() {
   const router = useRouter();
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const sessionSnapshot = useSyncExternalStore(
     subscribeToAuthChange,
     getAuthSessionSnapshot,
@@ -313,7 +315,23 @@ export function WishlistClient() {
               const isAdded = addedProductIds.has(product._id);
 
               return (
-                <article key={product._id} className="group flex flex-col">
+                <motion.article
+                  key={product._id}
+                  initial={
+                    prefersReducedMotion
+                      ? false
+                      : { opacity: 0, y: 12, scale: 0.985 }
+                  }
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.99 }}
+                  transition={{
+                    duration: 0.26,
+                    delay: prefersReducedMotion ? 0 : Math.min(index % 2, 1) * 0.035,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className="group flex flex-col"
+                >
                   <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl border border-[#E5DACB]/60 bg-[#E8E2DA]">
                     <Link
                       href={detailHref}
@@ -422,7 +440,7 @@ export function WishlistClient() {
                       </button>
                     </div>
                   </div>
-                </article>
+                </motion.article>
               );
             })}
           </div>

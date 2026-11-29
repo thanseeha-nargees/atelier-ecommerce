@@ -43,42 +43,23 @@ function toBackendSort(sort: ListingSortValue): ProductSortOption {
   return sort === "featured" ? "newest" : sort;
 }
 
-const productGridVariants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.025,
-    },
-  },
-};
-
-const productCardVariants = {
-  hidden: { opacity: 0, y: 8 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.24,
-      ease: [0.22, 1, 0.36, 1] as const,
-    },
-  },
-};
-
 function EditorialProductCard({
   product,
   isWishlisted,
   onToggleWishlist,
   isLcp = false,
   isAboveFold = false,
+  index = 0,
 }: {
   product: Product;
   isWishlisted: boolean;
   onToggleWishlist: (product: Product) => Promise<void>;
   isLcp?: boolean;
   isAboveFold?: boolean;
+  index?: number;
 }) {
   const router = useRouter();
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const canHover = useCanHover();
   const [isHovered, setIsHovered] = useState(false);
   const [hasHovered, setHasHovered] = useState(false);
@@ -157,12 +138,22 @@ function EditorialProductCard({
   }
 
   const enableHoverMotion = canHover && !prefersReducedMotion;
+  const revealDelay = canHover ? Math.min(index, 3) * 0.035 : Math.min(index % 2, 1) * 0.035;
 
   return (
     <motion.article
-      variants={productCardVariants}
+      initial={
+        prefersReducedMotion ? false : { opacity: 0, y: 12, scale: 0.985 }
+      }
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.08 }}
       whileHover={enableHoverMotion ? { y: -5 } : undefined}
-      transition={{ type: "spring", stiffness: 300, damping: 24 }}
+      whileTap={prefersReducedMotion ? undefined : { scale: 0.99 }}
+      transition={{
+        duration: 0.28,
+        delay: prefersReducedMotion ? 0 : revealDelay,
+        ease: [0.22, 1, 0.36, 1],
+      }}
       className="group flex flex-col"
     >
       <div
@@ -818,10 +809,7 @@ export function ProductListingClient() {
         ) : (
           <>
             {/* First Product Grid Group */}
-            <motion.div
-              variants={productGridVariants}
-              initial="hidden"
-              animate="visible"
+            <div
               className={`grid grid-cols-2 gap-x-5 gap-y-9 sm:gap-x-7 lg:gap-x-9 lg:gap-y-11 ${
                 gridDensity === "editorial" ? "lg:grid-cols-2" : "md:grid-cols-3 lg:grid-cols-4"
               }`}
@@ -834,9 +822,10 @@ export function ProductListingClient() {
                   onToggleWishlist={handleToggleWishlist}
                   isLcp={index === 0}
                   isAboveFold={index < 4}
+                  index={index}
                 />
               ))}
-            </motion.div>
+            </div>
 
             {/* Restrained Editorial Intermission Banner (authentic brand asset) */}
             {secondSplit.length > 0 ? (
@@ -875,23 +864,21 @@ export function ProductListingClient() {
 
             {/* Remaining Products */}
             {secondSplit.length > 0 ? (
-              <motion.div
-                variants={productGridVariants}
-                initial="hidden"
-                animate="visible"
+              <div
                 className={`grid grid-cols-2 gap-x-5 gap-y-9 sm:gap-x-7 lg:gap-x-9 lg:gap-y-11 ${
                   gridDensity === "editorial" ? "lg:grid-cols-2" : "md:grid-cols-3 lg:grid-cols-4"
                 }`}
               >
-                {secondSplit.map((product) => (
+                {secondSplit.map((product, index) => (
                   <EditorialProductCard
                     key={product._id}
                     product={product}
                     isWishlisted={wishlistIds.has(product._id)}
                     onToggleWishlist={handleToggleWishlist}
+                    index={index}
                   />
                 ))}
-              </motion.div>
+              </div>
             ) : null}
 
             {/* Progress Indicator & Discover More */}

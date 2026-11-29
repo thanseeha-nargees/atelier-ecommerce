@@ -18,40 +18,21 @@ import { formatPrice, getDiscountPercentage } from "@/lib/format";
 import { useCanHover } from "@/lib/hooks/useCanHover";
 import type { Product, ProductCategory } from "@/types/product";
 
-const homeGridVariants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.03,
-    },
-  },
-};
-
-const homeCardVariants = {
-  hidden: { opacity: 0, y: 10 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.26,
-      ease: [0.22, 1, 0.36, 1] as const,
-    },
-  },
-};
-
 function HomeProductCard({
   product,
   isWishlisted,
   onToggleWishlist,
   isAboveFold = false,
+  index = 0,
 }: {
   product: Product;
   isWishlisted: boolean;
   onToggleWishlist: (product: Product) => Promise<void>;
   isAboveFold?: boolean;
+  index?: number;
 }) {
   const router = useRouter();
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const canHover = useCanHover();
   const [isHovered, setIsHovered] = useState(false);
   const [hasHovered, setHasHovered] = useState(false);
@@ -121,12 +102,22 @@ function HomeProductCard({
   }
 
   const enableHoverMotion = canHover && !prefersReducedMotion;
+  const revealDelay = canHover ? Math.min(index, 3) * 0.04 : Math.min(index % 2, 1) * 0.04;
 
   return (
     <motion.article
-      variants={homeCardVariants}
+      initial={
+        prefersReducedMotion ? false : { opacity: 0, y: 14, scale: 0.985 }
+      }
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.12 }}
       whileHover={enableHoverMotion ? { y: -5 } : undefined}
-      transition={{ type: "spring", stiffness: 300, damping: 24 }}
+      whileTap={prefersReducedMotion ? undefined : { scale: 0.99 }}
+      transition={{
+        duration: 0.32,
+        delay: prefersReducedMotion ? 0 : revealDelay,
+        ease: [0.22, 1, 0.36, 1],
+      }}
       className="group flex flex-col rounded-2xl border border-[#E5DACB]/60 bg-background p-3.5 transition-colors hover:border-burgundy/40"
     >
       <div
@@ -515,13 +506,7 @@ export function HomeCatalogShowcase() {
               </p>
             </div>
           ) : (
-            <motion.div
-              variants={homeGridVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: "some" }}
-              className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
-            >
+            <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {featuredProducts.map((product, index) => (
                 <HomeProductCard
                   key={product._id}
@@ -529,9 +514,10 @@ export function HomeCatalogShowcase() {
                   isWishlisted={wishlistIds.has(product._id)}
                   onToggleWishlist={handleToggleWishlist}
                   isAboveFold={index < 4}
+                  index={index}
                 />
               ))}
-            </motion.div>
+            </div>
           )}
         </div>
       </section>

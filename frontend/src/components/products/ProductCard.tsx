@@ -17,7 +17,7 @@ interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
   const router = useRouter();
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const canHover = useCanHover();
   const [isHovered, setIsHovered] = useState(false);
   const [hasHovered, setHasHovered] = useState(false);
@@ -79,8 +79,14 @@ export function ProductCard({ product }: ProductCardProps) {
 
   return (
     <motion.article
+      initial={
+        prefersReducedMotion ? false : { opacity: 0, y: 12, scale: 0.985 }
+      }
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.1 }}
       whileHover={enableHoverMotion ? { y: -5 } : undefined}
-      transition={{ type: "spring", stiffness: 300, damping: 24 }}
+      whileTap={prefersReducedMotion ? undefined : { scale: 0.99 }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
       className="group flex flex-col"
     >
       <div
