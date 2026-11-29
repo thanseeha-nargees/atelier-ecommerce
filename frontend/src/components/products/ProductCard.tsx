@@ -80,13 +80,13 @@ export function ProductCard({ product }: ProductCardProps) {
   return (
     <motion.article
       initial={
-        prefersReducedMotion ? false : { opacity: 0, y: 12, scale: 0.985 }
+        prefersReducedMotion ? false : { opacity: 0, y: 22, scale: 0.96 }
       }
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.1 }}
+      viewport={{ once: true, amount: "some" }}
       whileHover={enableHoverMotion ? { y: -5 } : undefined}
-      whileTap={prefersReducedMotion ? undefined : { scale: 0.99 }}
-      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       className="group flex flex-col"
     >
       <div
@@ -103,19 +103,27 @@ export function ProductCard({ product }: ProductCardProps) {
       >
         <Link href={detailHref} className="relative block h-full w-full">
           {primaryImage?.secure_url ? (
-            <Image
-              src={primaryImage.secure_url}
-              alt={primaryImage.alt || product.name}
-              fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-              className={`object-cover transition-[transform,opacity] duration-700 ease-out ${
-                canHover && secondaryImage?.secure_url
-                  ? "opacity-100 group-hover:scale-105 group-hover:opacity-0"
-                  : canHover
-                    ? "group-hover:scale-105"
-                    : ""
-              }`}
-            />
+            <motion.div
+              initial={prefersReducedMotion ? false : { scale: 1.05 }}
+              whileInView={{ scale: 1 }}
+              viewport={{ once: true, amount: "some" }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              className="relative h-full w-full"
+            >
+              <Image
+                src={primaryImage.secure_url}
+                alt={primaryImage.alt || product.name}
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                className={`object-cover transition-[transform,opacity] duration-700 ease-out ${
+                  canHover && secondaryImage?.secure_url
+                    ? "opacity-100 group-hover:scale-105 group-hover:opacity-0"
+                    : canHover
+                      ? "group-hover:scale-105"
+                      : ""
+                }`}
+              />
+            </motion.div>
           ) : null}
           {canHover && hasHovered && secondaryImage?.secure_url ? (
             <Image

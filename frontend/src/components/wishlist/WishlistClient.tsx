@@ -320,14 +320,14 @@ export function WishlistClient() {
                   initial={
                     prefersReducedMotion
                       ? false
-                      : { opacity: 0, y: 12, scale: 0.985 }
+                      : { opacity: 0, y: 22, scale: 0.96 }
                   }
                   whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                  viewport={{ once: true, amount: 0.08 }}
-                  whileTap={prefersReducedMotion ? undefined : { scale: 0.99 }}
+                  viewport={{ once: true, amount: "some" }}
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
                   transition={{
-                    duration: 0.26,
-                    delay: prefersReducedMotion ? 0 : Math.min(index % 2, 1) * 0.035,
+                    duration: 0.45,
+                    delay: prefersReducedMotion ? 0 : Math.min(index % 2, 1) * 0.05,
                     ease: [0.22, 1, 0.36, 1],
                   }}
                   className="group flex flex-col"

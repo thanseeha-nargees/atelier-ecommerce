@@ -138,19 +138,19 @@ function EditorialProductCard({
   }
 
   const enableHoverMotion = canHover && !prefersReducedMotion;
-  const revealDelay = canHover ? Math.min(index, 3) * 0.035 : Math.min(index % 2, 1) * 0.035;
+  const revealDelay = canHover ? Math.min(index, 3) * 0.045 : Math.min(index % 2, 1) * 0.05;
 
   return (
     <motion.article
       initial={
-        prefersReducedMotion ? false : { opacity: 0, y: 12, scale: 0.985 }
+        prefersReducedMotion ? false : { opacity: 0, y: 22, scale: 0.96 }
       }
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.08 }}
+      viewport={{ once: true, amount: "some" }}
       whileHover={enableHoverMotion ? { y: -5 } : undefined}
-      whileTap={prefersReducedMotion ? undefined : { scale: 0.99 }}
+      whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
       transition={{
-        duration: 0.28,
+        duration: 0.45,
         delay: prefersReducedMotion ? 0 : revealDelay,
         ease: [0.22, 1, 0.36, 1],
       }}
@@ -170,21 +170,29 @@ function EditorialProductCard({
       >
         <Link href={detailHref} className="relative block h-full w-full">
           {primaryImage?.secure_url ? (
-            <Image
-              src={primaryImage.secure_url}
-              alt={primaryImage.alt || product.name}
-              fill
-              preload={isLcp}
-              loading={isAboveFold ? "eager" : "lazy"}
-              sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
-              className={`object-cover transition-[transform,opacity] duration-700 ease-out ${
-                canHover && secondaryImage?.secure_url
-                  ? "opacity-100 group-hover:scale-105 group-hover:opacity-0"
-                  : canHover
-                    ? "group-hover:scale-105"
-                    : ""
-              }`}
-            />
+            <motion.div
+              initial={isLcp || prefersReducedMotion ? false : { scale: 1.05 }}
+              whileInView={{ scale: 1 }}
+              viewport={{ once: true, amount: "some" }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              className="relative h-full w-full"
+            >
+              <Image
+                src={primaryImage.secure_url}
+                alt={primaryImage.alt || product.name}
+                fill
+                preload={isLcp}
+                loading={isAboveFold ? "eager" : "lazy"}
+                sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
+                className={`object-cover transition-[transform,opacity] duration-700 ease-out ${
+                  canHover && secondaryImage?.secure_url
+                    ? "opacity-100 group-hover:scale-105 group-hover:opacity-0"
+                    : canHover
+                      ? "group-hover:scale-105"
+                      : ""
+                }`}
+              />
+            </motion.div>
           ) : null}
           {canHover && hasHovered && secondaryImage?.secure_url ? (
             <Image
