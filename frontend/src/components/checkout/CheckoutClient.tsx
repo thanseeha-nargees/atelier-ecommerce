@@ -51,25 +51,8 @@ const PAYMENT_OPTIONS: ReadonlyArray<{
   title: string;
   subtitle: string;
   badge: string;
+  disabled?: boolean;
 }> = [
-  {
-    id: "upi",
-    title: "UPI",
-    subtitle: "Google Pay, PhonePe, Paytm, BHIM & all UPI apps via Razorpay",
-    badge: "Instant",
-  },
-  {
-    id: "credit_card",
-    title: "Credit Card",
-    subtitle: "Visa, Mastercard, RuPay & American Express via Razorpay",
-    badge: "Secured",
-  },
-  {
-    id: "debit_card",
-    title: "Debit Card",
-    subtitle: "All major domestic and international debit cards via Razorpay",
-    badge: "Secured",
-  },
   {
     id: "netbanking",
     title: "Net Banking",
@@ -77,10 +60,32 @@ const PAYMENT_OPTIONS: ReadonlyArray<{
     badge: "Direct",
   },
   {
+    id: "upi",
+    title: "UPI",
+    subtitle: "Google Pay, PhonePe, Paytm, BHIM & all UPI apps via Razorpay",
+    badge: "Unavailable",
+    disabled: true,
+  },
+  {
+    id: "credit_card",
+    title: "Credit Card",
+    subtitle: "Visa, Mastercard, RuPay & American Express via Razorpay",
+    badge: "Unavailable",
+    disabled: true,
+  },
+  {
+    id: "debit_card",
+    title: "Debit Card",
+    subtitle: "All major domestic and international debit cards via Razorpay",
+    badge: "Unavailable",
+    disabled: true,
+  },
+  {
     id: "cod",
     title: "Cash on Delivery",
     subtitle: "Pay upon delivery at your doorstep",
-    badge: "COD",
+    badge: "Unavailable",
+    disabled: true,
   },
 ];
 
@@ -115,7 +120,7 @@ export function CheckoutClient() {
   });
   const [landmark, setLandmark] = useState("");
   const [saveAddress, setSaveAddress] = useState(true);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("upi");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("netbanking");
   const [fieldErrors, setFieldErrors] = useState<AddressErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [paymentStatusNote, setPaymentStatusNote] = useState<string | null>(
@@ -172,38 +177,86 @@ export function CheckoutClient() {
     if (fieldErrors[field]) {
       setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
     }
+    if (submitError) {
+      setSubmitError(null);
+    }
   }
 
-  function validateAddress(): boolean {
+  function validateAddress(): keyof AddressErrors | null {
     const errors: AddressErrors = {};
 
-    if (address.fullName.trim().length < 2) {
-      errors.fullName = "Full name is required.";
+    if (!address.fullName.trim()) {
+      errors.fullName = "Please enter your full name.";
+    } else if (address.fullName.trim().length < 2) {
+      errors.fullName = "Full name must be at least 2 characters.";
     }
-    if (!EMAIL_PATTERN.test(address.email.trim())) {
+
+    if (!address.email.trim()) {
+      errors.email = "Please enter your email address.";
+    } else if (!EMAIL_PATTERN.test(address.email.trim())) {
       errors.email = "Enter a valid email address.";
     }
-    if (!INDIAN_PHONE_PATTERN.test(address.phone.trim())) {
+
+    if (!address.phone.trim()) {
+      errors.phone = "Please enter your phone number.";
+    } else if (!INDIAN_PHONE_PATTERN.test(address.phone.trim())) {
       errors.phone = "Enter a valid 10-digit Indian mobile number.";
     }
+
     if (!address.houseApartment.trim()) {
-      errors.houseApartment = "House / Flat / Building is required.";
+      errors.houseApartment = "Please enter your house, flat, or building.";
     }
     if (!address.streetArea.trim()) {
-      errors.streetArea = "Street / Area is required.";
+      errors.streetArea = "Please enter your street or delivery area.";
     }
-    if (address.city.trim().length < 2) {
-      errors.city = "City is required.";
+    if (!address.city.trim()) {
+      errors.city = "Please enter your city.";
+    } else if (address.city.trim().length < 2) {
+      errors.city = "City must be at least 2 characters.";
     }
-    if (address.state.trim().length < 2) {
-      errors.state = "State is required.";
+    if (!address.state.trim()) {
+      errors.state = "Please enter your state.";
+    } else if (address.state.trim().length < 2) {
+      errors.state = "State must be at least 2 characters.";
     }
-    if (!INDIAN_PIN_PATTERN.test(address.pinCode.trim())) {
+
+    if (!address.pinCode.trim()) {
+      errors.pinCode = "Please enter your 6-digit PIN code.";
+    } else if (!INDIAN_PIN_PATTERN.test(address.pinCode.trim())) {
       errors.pinCode = "Enter a valid 6-digit PIN code.";
     }
 
     setFieldErrors(errors);
-    return Object.keys(errors).length === 0;
+
+    const orderedFields: Array<keyof AddressErrors> = [
+      "fullName",
+      "email",
+      "phone",
+      "houseApartment",
+      "streetArea",
+      "city",
+      "state",
+      "pinCode",
+    ];
+    return orderedFields.find((key) => Boolean(errors[key])) ?? null;
+  }
+
+  function focusInvalidField(field: keyof AddressErrors) {
+    const fieldIdMap: Record<keyof AddressErrors, string> = {
+      fullName: "checkout-fullName",
+      email: "checkout-email",
+      phone: "checkout-phone",
+      houseApartment: "checkout-house",
+      streetArea: "checkout-street",
+      city: "checkout-city",
+      state: "checkout-state",
+      pinCode: "checkout-pin",
+    };
+    const element = document.getElementById(fieldIdMap[field]);
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth", block: "center" });
+      element.focus({ preventScroll: true });
+    }
   }
 
   async function handlePlaceOrder(event: FormEvent<HTMLFormElement>) {
@@ -228,8 +281,16 @@ export function CheckoutClient() {
       return;
     }
 
-    if (!validateAddress()) {
-      setSubmitError("Please review the highlighted delivery details.");
+    const firstInvalidField = validateAddress();
+    if (firstInvalidField) {
+      setSubmitError("Please fill in all required delivery details.");
+      focusInvalidField(firstInvalidField);
+      return;
+    }
+
+    const activePayment = PAYMENT_OPTIONS.find((opt) => opt.id === paymentMethod);
+    if (!activePayment || activePayment.disabled) {
+      setSubmitError("Please select an available payment method.");
       return;
     }
 
@@ -507,7 +568,12 @@ export function CheckoutClient() {
                             updateAddressField("fullName", e.target.value)
                           }
                           placeholder="Recipient full name"
-                          className="mt-1.5 h-11 w-full border-0 border-b border-[#D8C4A8] bg-transparent px-0 text-sm text-[#1B1C1A] placeholder:text-[#615E58]/70 focus:border-[#3D0014] focus:outline-none"
+                          aria-invalid={Boolean(fieldErrors.fullName)}
+                          className={`mt-1.5 h-11 w-full border-0 border-b bg-transparent px-0 text-sm text-[#1B1C1A] placeholder:text-[#615E58]/70 focus:outline-none ${
+                            fieldErrors.fullName
+                              ? "border-[#9E1C36] focus:border-[#9E1C36]"
+                              : "border-[#D8C4A8] focus:border-[#3D0014]"
+                          }`}
                         />
                         {fieldErrors.fullName ? (
                           <p className="mt-1 text-xs text-[#3D0014]">
@@ -532,7 +598,12 @@ export function CheckoutClient() {
                             updateAddressField("email", e.target.value)
                           }
                           placeholder="you@example.com"
-                          className="mt-1.5 h-11 w-full border-0 border-b border-[#D8C4A8] bg-transparent px-0 text-sm text-[#1B1C1A] placeholder:text-[#615E58]/70 focus:border-[#3D0014] focus:outline-none"
+                          aria-invalid={Boolean(fieldErrors.email)}
+                          className={`mt-1.5 h-11 w-full border-0 border-b bg-transparent px-0 text-sm text-[#1B1C1A] placeholder:text-[#615E58]/70 focus:outline-none ${
+                            fieldErrors.email
+                              ? "border-[#9E1C36] focus:border-[#9E1C36]"
+                              : "border-[#D8C4A8] focus:border-[#3D0014]"
+                          }`}
                         />
                         {fieldErrors.email ? (
                           <p className="mt-1 text-xs text-[#3D0014]">
@@ -557,7 +628,12 @@ export function CheckoutClient() {
                             updateAddressField("phone", e.target.value)
                           }
                           placeholder="10-digit Indian mobile number"
-                          className="mt-1.5 h-11 w-full border-0 border-b border-[#D8C4A8] bg-transparent px-0 text-sm text-[#1B1C1A] placeholder:text-[#615E58]/70 focus:border-[#3D0014] focus:outline-none"
+                          aria-invalid={Boolean(fieldErrors.phone)}
+                          className={`mt-1.5 h-11 w-full border-0 border-b bg-transparent px-0 text-sm text-[#1B1C1A] placeholder:text-[#615E58]/70 focus:outline-none ${
+                            fieldErrors.phone
+                              ? "border-[#9E1C36] focus:border-[#9E1C36]"
+                              : "border-[#D8C4A8] focus:border-[#3D0014]"
+                          }`}
                         />
                         {fieldErrors.phone ? (
                           <p className="mt-1 text-xs text-[#3D0014]">
@@ -582,7 +658,12 @@ export function CheckoutClient() {
                             updateAddressField("houseApartment", e.target.value)
                           }
                           placeholder="Flat, Suite, House No., Building"
-                          className="mt-1.5 h-11 w-full border-0 border-b border-[#D8C4A8] bg-transparent px-0 text-sm text-[#1B1C1A] placeholder:text-[#615E58]/70 focus:border-[#3D0014] focus:outline-none"
+                          aria-invalid={Boolean(fieldErrors.houseApartment)}
+                          className={`mt-1.5 h-11 w-full border-0 border-b bg-transparent px-0 text-sm text-[#1B1C1A] placeholder:text-[#615E58]/70 focus:outline-none ${
+                            fieldErrors.houseApartment
+                              ? "border-[#9E1C36] focus:border-[#9E1C36]"
+                              : "border-[#D8C4A8] focus:border-[#3D0014]"
+                          }`}
                         />
                         {fieldErrors.houseApartment ? (
                           <p className="mt-1 text-xs text-[#3D0014]">
@@ -607,7 +688,12 @@ export function CheckoutClient() {
                             updateAddressField("streetArea", e.target.value)
                           }
                           placeholder="Street, Locality, Sector"
-                          className="mt-1.5 h-11 w-full border-0 border-b border-[#D8C4A8] bg-transparent px-0 text-sm text-[#1B1C1A] placeholder:text-[#615E58]/70 focus:border-[#3D0014] focus:outline-none"
+                          aria-invalid={Boolean(fieldErrors.streetArea)}
+                          className={`mt-1.5 h-11 w-full border-0 border-b bg-transparent px-0 text-sm text-[#1B1C1A] placeholder:text-[#615E58]/70 focus:outline-none ${
+                            fieldErrors.streetArea
+                              ? "border-[#9E1C36] focus:border-[#9E1C36]"
+                              : "border-[#D8C4A8] focus:border-[#3D0014]"
+                          }`}
                         />
                         {fieldErrors.streetArea ? (
                           <p className="mt-1 text-xs text-[#3D0014]">
@@ -650,7 +736,12 @@ export function CheckoutClient() {
                             updateAddressField("city", e.target.value)
                           }
                           placeholder="Mumbai"
-                          className="mt-1.5 h-11 w-full border-0 border-b border-[#D8C4A8] bg-transparent px-0 text-sm text-[#1B1C1A] placeholder:text-[#615E58]/70 focus:border-[#3D0014] focus:outline-none"
+                          aria-invalid={Boolean(fieldErrors.city)}
+                          className={`mt-1.5 h-11 w-full border-0 border-b bg-transparent px-0 text-sm text-[#1B1C1A] placeholder:text-[#615E58]/70 focus:outline-none ${
+                            fieldErrors.city
+                              ? "border-[#9E1C36] focus:border-[#9E1C36]"
+                              : "border-[#D8C4A8] focus:border-[#3D0014]"
+                          }`}
                         />
                         {fieldErrors.city ? (
                           <p className="mt-1 text-xs text-[#3D0014]">
@@ -675,7 +766,12 @@ export function CheckoutClient() {
                             updateAddressField("state", e.target.value)
                           }
                           placeholder="Maharashtra"
-                          className="mt-1.5 h-11 w-full border-0 border-b border-[#D8C4A8] bg-transparent px-0 text-sm text-[#1B1C1A] placeholder:text-[#615E58]/70 focus:border-[#3D0014] focus:outline-none"
+                          aria-invalid={Boolean(fieldErrors.state)}
+                          className={`mt-1.5 h-11 w-full border-0 border-b bg-transparent px-0 text-sm text-[#1B1C1A] placeholder:text-[#615E58]/70 focus:outline-none ${
+                            fieldErrors.state
+                              ? "border-[#9E1C36] focus:border-[#9E1C36]"
+                              : "border-[#D8C4A8] focus:border-[#3D0014]"
+                          }`}
                         />
                         {fieldErrors.state ? (
                           <p className="mt-1 text-xs text-[#3D0014]">
@@ -702,7 +798,12 @@ export function CheckoutClient() {
                             updateAddressField("pinCode", e.target.value)
                           }
                           placeholder="400001"
-                          className="mt-1.5 h-11 w-full border-0 border-b border-[#D8C4A8] bg-transparent px-0 text-sm text-[#1B1C1A] placeholder:text-[#615E58]/70 focus:border-[#3D0014] focus:outline-none"
+                          aria-invalid={Boolean(fieldErrors.pinCode)}
+                          className={`mt-1.5 h-11 w-full border-0 border-b bg-transparent px-0 text-sm text-[#1B1C1A] placeholder:text-[#615E58]/70 focus:outline-none ${
+                            fieldErrors.pinCode
+                              ? "border-[#9E1C36] focus:border-[#9E1C36]"
+                              : "border-[#D8C4A8] focus:border-[#3D0014]"
+                          }`}
                         />
                         {fieldErrors.pinCode ? (
                           <p className="mt-1 text-xs text-[#3D0014]">
@@ -780,14 +881,18 @@ export function CheckoutClient() {
 
                     <div className="mt-5 space-y-3">
                       {PAYMENT_OPTIONS.map((option) => {
-                        const selected = paymentMethod === option.id;
+                        const isDisabled = Boolean(option.disabled);
+                        const selected = !isDisabled && paymentMethod === option.id;
                         return (
                           <label
                             key={option.id}
-                            className={`flex cursor-pointer items-center justify-between gap-4 border px-4 py-4 transition-colors ${
-                              selected
-                                ? "border-[#3D0014] bg-[#E8E2DA]/60"
-                                : "border-[#D8C4A8] bg-[#FBF9F6] hover:border-[#5A1428]"
+                            aria-disabled={isDisabled}
+                            className={`flex items-center justify-between gap-4 border px-4 py-4 transition-colors ${
+                              isDisabled
+                                ? "cursor-not-allowed border-[#D8C4A8] bg-[#FBF9F6] opacity-50"
+                                : selected
+                                  ? "cursor-pointer border-[#3D0014] bg-[#E8E2DA]/60"
+                                  : "cursor-pointer border-[#D8C4A8] bg-[#FBF9F6] hover:border-[#5A1428]"
                             }`}
                           >
                             <div className="flex items-start gap-3.5">
@@ -796,9 +901,13 @@ export function CheckoutClient() {
                                 name="paymentMethod"
                                 value={option.id}
                                 checked={selected}
-                                disabled={isSubmitting}
-                                onChange={() => setPaymentMethod(option.id)}
-                                className="mt-0.5 h-4 w-4 accent-[#3D0014]"
+                                disabled={isSubmitting || isDisabled}
+                                onChange={() => {
+                                  if (!isDisabled) setPaymentMethod(option.id);
+                                }}
+                                className={`mt-0.5 h-4 w-4 accent-[#3D0014] ${
+                                  isDisabled ? "cursor-not-allowed" : ""
+                                }`}
                               />
                               <div>
                                 <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#1B1C1A]">

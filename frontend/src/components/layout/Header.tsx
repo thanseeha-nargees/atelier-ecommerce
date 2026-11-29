@@ -142,7 +142,7 @@ export function Header({ overlay = false }: HeaderProps) {
         overlay
           ? "fixed top-0 left-0 right-0 z-50"
           : "sticky top-0 z-40"
-      } bg-transparent px-4 pt-4 md:px-8`}
+      } bg-transparent px-3 pt-4 sm:px-4 md:px-8`}
     >
       <div
         className={`mx-auto max-w-7xl rounded-2xl border backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-300 ease-out ${
@@ -151,9 +151,9 @@ export function Header({ overlay = false }: HeaderProps) {
             : "border-[#E5DACB] bg-[#FAF6F0]/95 shadow-md"
         }`}
       >
-        <div className="flex items-center justify-between px-6 py-3.5 md:px-8">
+        <div className="flex items-center justify-between gap-2 px-3.5 py-3 sm:px-6 sm:py-3.5 md:px-8">
         {/* Left: Mobile Menu Trigger + ATELIER Wordmark */}
-        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
@@ -178,14 +178,14 @@ export function Header({ overlay = false }: HeaderProps) {
 
           <Link
             href="/"
-            className="font-serif text-xl font-normal tracking-[0.22em] text-[#5A1428] transition-opacity hover:opacity-80 sm:text-[26px] sm:tracking-[0.28em]"
+            className="font-serif text-lg font-normal tracking-[0.2em] text-[#5A1428] transition-opacity hover:opacity-80 sm:text-[26px] sm:tracking-[0.28em]"
           >
             ATELIER
           </Link>
         </div>
 
         {/* Right: Search, Wishlist, My Orders, Shopping Bag, Account */}
-        <div className="flex items-center gap-3.5 sm:gap-5">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-5">
           <button
             ref={searchTriggerRef}
             type="button"
@@ -205,7 +205,7 @@ export function Header({ overlay = false }: HeaderProps) {
             href="/wishlist"
             aria-label="Wishlist"
             title="Wishlist"
-            className="hidden p-1 text-[#5A1428] transition-transform duration-200 hover:-translate-y-0.5 hover:opacity-80 sm:inline-flex"
+            className="inline-flex p-1 text-[#5A1428] transition-transform duration-200 hover:-translate-y-0.5 hover:opacity-80"
           >
             <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.4}>
               <path
@@ -221,7 +221,7 @@ export function Header({ overlay = false }: HeaderProps) {
               href="/orders"
               aria-label="My Orders"
               title="My Orders"
-              className="hidden items-center gap-1.5 p-1 text-[#5A1428] transition-transform duration-200 hover:-translate-y-0.5 hover:opacity-80 sm:inline-flex"
+              className="inline-flex items-center gap-1.5 p-1 text-[#5A1428] transition-transform duration-200 hover:-translate-y-0.5 hover:opacity-80"
             >
               <svg
                 className="h-[18px] w-[18px]"
